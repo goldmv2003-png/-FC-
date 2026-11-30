@@ -420,7 +420,7 @@ console.log("GEOMDAN RISE FC 인증 기능 연결 완료!");
 const mainMatchList = document.getElementById("match-list");
 const mainMatchBox = document.querySelector(".match-box");
 
-const RISE_MAIN_LOGO = "images/라이즈FC 엠블럼.png";
+const RISE_MAIN_LOGO = "images/rise-crest.png";
 
 function getTodayDate() {
   const now = new Date();
