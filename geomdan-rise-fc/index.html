@@ -169,12 +169,30 @@ footer{background:#111!important;color:#fff!important}
 @media(max-width:600px){.hero-desc{font-size:13px!important}.hero-slide-controls{right:4%!important;bottom:14px!important}.hero-slide-controls #hero-prev,.hero-slide-controls #hero-next{width:36px!important;height:36px!important;flex-basis:36px!important}}
 
 </style>
-<link href="site-pages.css" rel="stylesheet"/></head>
+<link href="site-pages.css" rel="stylesheet"/><style>
+/* NEXT MATCH FEATURE */
+.home-highlight-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-next-match-content{min-height:130px}
+.next-match-link{display:block;color:#111;text-decoration:none;padding:14px 4px 4px}
+.next-match-date{text-align:center;color:#806019;font-size:14px;font-weight:900;letter-spacing:.3px}
+.next-match-date span{margin-left:7px;color:#555;font-size:12px}
+.next-match-versus{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px;margin:17px 0 13px}
+.next-match-versus>b{color:#a17a23;font-size:17px;font-weight:1000}
+.next-match-team{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;text-align:center}
+.next-match-team img,.next-match-logo-fallback{width:64px;height:64px;object-fit:contain;border-radius:50%;background:#111;border:2px solid #c9a646;padding:5px}
+.next-match-logo-fallback{display:flex;align-items:center;justify-content:center;color:#f1ce69;font-size:12px;font-weight:900}
+.next-match-team strong{font-size:12px;color:#111;line-height:1.35;overflow-wrap:anywhere}
+.next-match-venue{text-align:center;color:#666;font-size:12px;margin-top:6px}
+.next-match-cta{text-align:center;color:#8b681b;font-size:10px;font-weight:900;letter-spacing:1.5px;margin-top:13px;padding-top:10px;border-top:1px solid #eee}
+.next-match-empty{padding:35px 5px;text-align:center;color:#666;font-size:13px}
+@media(max-width:900px){.home-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-next-match-card{grid-column:1/-1}}
+@media(max-width:560px){.home-highlight-grid{grid-template-columns:1fr}.home-next-match-card{grid-column:auto}.next-match-team img,.next-match-logo-fallback{width:58px;height:58px}}
+</style></head>
 <body>
 <!-- MAIN WEBSITE -->
 <div id="main-website">
 <!-- HEADER -->
-<header class="site-header"><a class="site-logo" href="index.html"><img alt="라이즈FC 엠블럼" src="images/rise-crest.png"/><span>RISE<strong>FC</strong></span></a><button aria-expanded="false" aria-label="메뉴 열기" class="site-menu-toggle" type="button"><i></i><i></i><i></i></button><nav aria-label="주 메뉴" class="site-nav"><div class="nav-group"><a class="nav-parent" href="about.html">구단 소개 <span>⌄</span></a><div class="nav-dropdown"><a href="history.html">구단 연혁</a><a href="notices.html">공지사항</a></div></div><a class="nav-single" href="squad.html">선수단</a><div class="nav-group"><a class="nav-parent" href="matches.html">일정 <span>⌄</span></a><div class="nav-dropdown"><a href="matches.html">경기일정</a><a href="calendar.html">캘린더</a></div></div><div class="nav-group"><a class="nav-parent" href="photos.html">사진 <span>⌄</span></a><div class="nav-dropdown"><a href="photos.html">활동 사진</a><a href="photos.html#matches">경기 사진</a><a href="photos.html#events">행사 사진</a></div></div></nav><div class="site-actions"><button class="login-btn" id="login-open">로그인</button><button class="signup-btn" id="signup-open">회원가입</button><a class="site-join" href="index.html#contact">선수 모집 ↗</a></div></header>
+<header class="site-header"><a class="site-logo" href="index.html"><img alt="라이즈FC 엠블럼" src="images/rise-crest.png"/><span>RISE<strong>FC</strong></span></a><button aria-expanded="false" aria-label="메뉴 열기" class="site-menu-toggle" type="button"><i></i><i></i><i></i></button><nav aria-label="주 메뉴" class="site-nav"><div class="nav-group"><a class="nav-parent" href="about.html">구단 소개 <span>⌄</span></a><div class="nav-dropdown"><a href="history.html">구단 연혁</a><a href="rise-fc.html">구단 상징 · RISE FC</a><a href="notices.html">공지사항</a></div></div><a class="nav-single" href="squad.html">선수단</a><div class="nav-group"><a class="nav-parent" href="matches.html">일정 <span>⌄</span></a><div class="nav-dropdown"><a href="matches.html">경기일정</a><a href="calendar.html">캘린더</a></div></div><div class="nav-group"><a class="nav-parent" href="photos.html">사진 <span>⌄</span></a><div class="nav-dropdown"><a href="photos.html">활동 사진</a><a href="photos.html#matches">경기 사진</a><a href="photos.html#events">행사 사진</a></div></div></nav><div class="site-actions"><button class="login-btn" id="login-open">로그인</button><button class="signup-btn" id="signup-open">회원가입</button><a class="site-join" href="index.html#contact">선수 모집 ↗</a></div></header>
 <main>
 <!-- HERO -->
 <section class="hero">
@@ -204,11 +222,12 @@ footer{background:#111!important;color:#fff!important}
 <section class="home-highlights" aria-label="라이즈FC 최신 소식">
   <div class="home-highlight-head"><div><span>GEOMDAN RISE FC</span><h2>CLUB UPDATE</h2><p>라이즈FC의 경기 일정과 공식 소식을 확인하세요.</p></div></div>
   <div class="home-highlight-grid">
-    <section class="home-highlight-card"><div class="home-card-heading"><div><small>UPCOMING MATCH</small><h3>경기 일정</h3></div><a href="matches.html">전체 일정 <b>↗</b></a></div><div id="home-upcoming-matches" class="home-preview-list"><p>경기 일정을 불러오는 중입니다.</p></div></section>
+    <section class="home-highlight-card"><div class="home-card-heading"><div><small>MATCH SCHEDULE</small><h3>경기 일정</h3></div><a href="matches.html">전체 일정 <b>↗</b></a></div><div id="home-upcoming-matches" class="home-preview-list"><p>경기 일정을 불러오는 중입니다.</p></div></section>
+    <section class="home-highlight-card home-next-match-card"><div class="home-card-heading"><div><small>NEXT MATCH</small><h3>다가오는 경기</h3></div><a href="matches.html">경기 상세 <b>↗</b></a></div><div id="home-next-match" class="home-next-match-content"><p>다가오는 경기를 불러오는 중입니다.</p></div></section>
     <section class="home-highlight-card"><div class="home-card-heading"><div><small>OFFICIAL NOTICE</small><h3>공지사항</h3></div><a href="notices.html">전체 공지 <b>↗</b></a></div><div id="home-notice-preview" class="home-preview-list"><p>공지사항을 불러오는 중입니다.</p></div></section>
   </div>
 </section>
-<section class="home-directory"><p class="section-label">GEOMDAN RISE FC · OFFICIAL</p><h2>CLUB MENU</h2><p>라이즈FC의 소식과 기록을 확인하세요.</p><div class="directory-grid"><a href="history.html"><span>01 / CLUB</span><strong>구단 연혁</strong><small>라이즈FC의 시작과 발자취</small><b>↗</b></a><a href="squad.html"><span>02 / SQUAD</span><strong>선수단</strong><small>함께 뛰는 라이즈FC 선수들</small><b>↗</b></a><a href="matches.html"><span>03 / MATCH</span><strong>경기일정</strong><small>경기 일정과 결과 확인</small><b>↗</b></a><a href="calendar.html"><span>04 / CALENDAR</span><strong>공식 캘린더</strong><small>경기 · 훈련 · 대회 · 행사</small><b>↗</b></a><a href="notices.html"><span>05 / NOTICE</span><strong>공지사항</strong><small>구단 공식 안내</small><b>↗</b></a><a href="photos.html"><span>06 / GALLERY</span><strong>활동 사진</strong><small>라이즈FC의 순간들</small><b>↗</b></a></div></section>
+<section class="home-directory"><p class="section-label">GEOMDAN RISE FC · OFFICIAL</p><h2>CLUB MENU</h2><p>라이즈FC의 소식과 기록을 확인하세요.</p><div class="directory-grid"><a href="history.html"><span>01 / CLUB</span><strong>구단 연혁</strong><small>라이즈FC의 시작과 발자취</small><b>↗</b></a><a href="rise-fc.html"><span>02 / IDENTITY</span><strong>구단 상징 · RISE FC</strong><small>엠블럼과 구단의 상징 소개</small><b>↗</b></a><a href="squad.html"><span>03 / SQUAD</span><strong>선수단</strong><small>함께 뛰는 라이즈FC 선수들</small><b>↗</b></a><a href="matches.html"><span>04 / MATCH</span><strong>경기일정</strong><small>경기 일정과 결과 확인</small><b>↗</b></a><a href="calendar.html"><span>05 / CALENDAR</span><strong>공식 캘린더</strong><small>경기 · 훈련 · 대회 · 행사</small><b>↗</b></a><a href="notices.html"><span>06 / NOTICE</span><strong>공지사항</strong><small>구단 공식 안내</small><b>↗</b></a><a href="photos.html"><span>07 / GALLERY</span><strong>활동 사진</strong><small>라이즈FC의 순간들</small><b>↗</b></a></div></section>
 <!-- ABOUT -->
 
 <!-- RISE FC HISTORY -->
@@ -429,17 +448,31 @@ footer{background:#111!important;color:#fff!important}
 <script>
 (async()=>{
  const matchBox=document.getElementById('home-upcoming-matches');
+ const nextMatchBox=document.getElementById('home-next-match');
  const noticeBox=document.getElementById('home-notice-preview');
  if(!matchBox||!noticeBox||!window.supabase?.createClient)return;
  const db=window.supabase.createClient('https://gqsecxgzegyzzwlmfavr.supabase.co','sb_publishable_8BKTlYkIEEwNS-dDauIfFg_3FSdkcDJ');
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const today=new Date(); const todayKey=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+ const todayParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const todayValues={};todayParts.forEach(p=>todayValues[p.type]=p.value);
+ const todayKey=`${todayValues.year}-${todayValues.month}-${todayValues.day}`;
+ const crest='images/rise-crest.png';
  try{
-  const {data,error}=await db.from('matches').select('id,opponent,match_date,match_time,venue,status,is_published').eq('is_published',true).gte('match_date',todayKey).order('match_date',{ascending:true}).limit(3);
+  const {data,error}=await db.from('matches').select('id,opponent,opponent_logo_url,match_date,match_time,venue,status,is_published').eq('is_published',true).gte('match_date',todayKey).order('match_date',{ascending:true}).limit(30);
   if(error)throw error;
-  const upcoming=(data||[]).filter(m=>String(m.status||'').toLowerCase()!=='finished');
-  matchBox.innerHTML=upcoming.length?upcoming.map(m=>{const d=new Date(`${String(m.match_date).slice(0,10)}T00:00:00`);const date=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;return `<a class="home-preview-item" href="matches.html"><span class="home-preview-date">${date}<small>${esc(m.match_time||'시간 미정')}</small></span><span class="home-preview-main"><strong>검단라이즈FC <i>VS</i> ${esc(m.opponent||'상대팀')}</strong><small>${esc(m.venue||'장소 미정')}</small></span><b>↗</b></a>`}).join(''):'<p class="home-preview-empty">등록된 예정 경기가 없습니다.</p>';
- }catch(e){console.error('메인 경기 일정 조회 오류',e);matchBox.innerHTML='<p class="home-preview-empty">경기 일정을 불러오지 못했습니다.</p>'}
+  const upcoming=(data||[]).filter(m=>String(m.status||'').toLowerCase()!=='finished').sort((a,b)=>String(a.match_date).localeCompare(String(b.match_date)));
+  matchBox.innerHTML=upcoming.length?upcoming.slice(0,3).map(m=>{const d=new Date(`${String(m.match_date).slice(0,10)}T00:00:00`);const date=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;return `<a class="home-preview-item" href="matches.html"><span class="home-preview-date">${date}<small>${esc(m.match_time||'시간 미정')}</small></span><span class="home-preview-main"><strong>검단라이즈FC <i>VS</i> ${esc(m.opponent||'상대팀')}</strong><small>${esc(m.venue||'장소 미정')}</small></span><b>↗</b></a>`}).join(''):'<p class="home-preview-empty">등록된 예정 경기가 없습니다.</p>';
+  if(nextMatchBox){
+   const m=upcoming[0];
+   if(!m){nextMatchBox.innerHTML='<div class="next-match-empty">현재 등록된 다가오는 경기가 없습니다.</div>';}
+   else{
+    const d=new Date(`${String(m.match_date).slice(0,10)}T00:00:00`);
+    const date=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+    const opponentLogo=m.opponent_logo_url?`<img src="${esc(m.opponent_logo_url)}" alt="${esc(m.opponent||'상대팀')} 엠블럼" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="next-match-logo-fallback" style="display:none">상대</span>`:'<span class="next-match-logo-fallback">상대</span>';
+    nextMatchBox.innerHTML=`<a class="next-match-link" href="matches.html"><div class="next-match-date">${date} <span>${esc(m.match_time||'시간 미정')}</span></div><div class="next-match-versus"><div class="next-match-team"><img src="${crest}" alt="검단라이즈FC 엠블럼"><strong>검단라이즈FC</strong></div><b>VS</b><div class="next-match-team">${opponentLogo}<strong>${esc(m.opponent||'상대팀')}</strong></div></div><div class="next-match-venue">${esc(m.venue||'장소 미정')}</div><div class="next-match-cta">MATCH CENTER ↗</div></a>`;
+   }
+  }
+ }catch(e){console.error('메인 경기 일정 조회 오류',e);matchBox.innerHTML='<p class="home-preview-empty">경기 일정을 불러오지 못했습니다.</p>';if(nextMatchBox)nextMatchBox.innerHTML='<p class="home-preview-empty">다가오는 경기를 불러오지 못했습니다.</p>'}
  try{
   const {data,error}=await db.from('rise_fc_notices').select('id,title,content,created_at').order('created_at',{ascending:false}).limit(3);
   if(error)throw error;
