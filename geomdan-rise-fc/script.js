@@ -335,7 +335,7 @@ const headerLogoutBtn = document.createElement("button");
 headerLogoutBtn.className = "logout-btn";
 headerLogoutBtn.textContent = "로그아웃";
 
-const headerActions = document.querySelector(".header-actions");
+const headerActions = document.querySelector(".header-actions, .site-actions");
 
 const loginButton = document.getElementById("login-open");
 const signupButton = document.getElementById("signup-open");
@@ -718,11 +718,11 @@ riseAdminPageButton.style.cssText = `
   justify-content:center;
 `;
 
-const riseHeaderActions = document.querySelector(".header-actions");
+const riseHeaderActions = document.querySelector(".header-actions, .site-actions");
 
 if (riseHeaderActions) {
   const existingJoinButton =
-    riseHeaderActions.querySelector(".join-btn");
+    riseHeaderActions.querySelector(".join-btn, .site-join");
 
   if (existingJoinButton) {
     riseHeaderActions.insertBefore(
@@ -775,6 +775,8 @@ async function checkRiseFcAdmin() {
 // ========================================
 
 function updateRiseFcAdminUI() {
+  document.getElementById("rise-calendar-admin-hint")?.toggleAttribute("hidden", !riseFcIsAdmin);
+  document.getElementById("calendar")?.classList.toggle("rise-calendar-is-admin", !!riseFcIsAdmin);
   if (noticeAdminTools) {
     noticeAdminTools.innerHTML = "";
   }
@@ -1981,3 +1983,260 @@ console.log("MATCH MANAGEMENT 연결 완료!");
 console.log("AUTH MANAGEMENT 연결 완료!");
 console.log("NOTICE & GALLERY 연결 완료!");
 console.log("HISTORY MANAGEMENT 연결 완료!");
+
+
+// ========================================
+// RISE FC CALENDAR - MAIN PAGE MANAGEMENT
+// Matches reuse the existing matches table; other events use rise_fc_calendar_events.
+// ========================================
+(() => {
+  const root = document.getElementById("calendar");
+  if (!root) return;
+
+  const $ = (id) => document.getElementById(id);
+  const grid = $("rise-calendar-grid");
+  const monthLabel = $("rise-calendar-month");
+  const modal = $("rise-calendar-modal");
+  const form = $("rise-calendar-form");
+  const hint = $("rise-calendar-admin-hint");
+  const today = new Date();
+  let shownMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  let calendarEvents = [];
+  let calendarMatches = [];
+  let selectedDate = "";
+  let loading = false;
+
+  const typeMeta = {
+    MATCH: { label: "경기", className: "match" },
+    TRAINING: { label: "훈련", className: "training" },
+    COMPETITION: { label: "대회", className: "competition" },
+    EVENT: { label: "행사", className: "event" }
+  };
+  const pad = n => String(n).padStart(2, "0");
+  const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const monthStart = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-01`;
+  const monthEnd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(new Date(d.getFullYear(),d.getMonth()+1,0).getDate())}`;
+
+  function setAdminState() {
+    hint.hidden = !riseFcIsAdmin;
+    root.classList.toggle("rise-calendar-is-admin", !!riseFcIsAdmin);
+  }
+
+  function openModal(date, item = null, isMatch = false) {
+    if (!riseFcIsAdmin) return;
+    form.reset();
+    $("rise-calendar-event-id").value = item && !isMatch ? item.id : "";
+    $("rise-calendar-match-id").value = item && isMatch ? item.id : "";
+    $("rise-calendar-date").value = date;
+    $("rise-calendar-type").value = isMatch ? "MATCH" : (item?.event_type || "MATCH");
+    $("rise-calendar-title").value = isMatch ? (item?.opponent ? `검단라이즈FC vs ${item.opponent}` : "") : (item?.title || "");
+    $("rise-calendar-time").value = (isMatch ? item?.match_time : item?.start_time) || "";
+    $("rise-calendar-end-time").value = item?.end_time || "";
+    $("rise-calendar-location").value = (isMatch ? item?.venue : item?.location) || "";
+    $("rise-calendar-description").value = item?.description || item?.match_notes || "";
+    $("rise-calendar-modal-title").textContent = item ? "일정 수정" : "일정 등록";
+    $("rise-calendar-delete").hidden = !item;
+    $("rise-calendar-delete").textContent = isMatch ? "경기 삭제" : "일정 삭제";
+    $("rise-calendar-match-note").hidden = !isMatch && $("rise-calendar-type").value !== "MATCH";
+    $("rise-calendar-form-message").textContent = isMatch ? "이 경기 삭제는 경기 관리 데이터에서도 함께 삭제됩니다. 삭제 후 복구할 수 없습니다." : "";
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("rise-calendar-modal-open");
+    setTimeout(() => $("rise-calendar-title").focus(), 30);
+  }
+
+  function closeModal() {
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("rise-calendar-modal-open");
+  }
+
+  function makeEventFromMatch(match) {
+    return {
+      id: match.id,
+      isMatch: true,
+      event_type: "MATCH",
+      title: match.opponent ? `검단라이즈FC vs ${match.opponent}` : "검단라이즈FC 경기",
+      event_date: String(match.match_date || "").slice(0,10),
+      start_time: match.match_time || "",
+      location: match.venue || "",
+      description: match.match_notes || "",
+      status: match.status || "scheduled"
+    };
+  }
+
+  async function loadCalendarData() {
+    if (loading) return;
+    loading = true;
+    const from = monthStart(shownMonth);
+    const to = monthEnd(shownMonth);
+    try {
+      const [eventsResult, matchesResult] = await Promise.all([
+        supabaseClient.from("rise_fc_calendar_events").select("*").gte("event_date", from).lte("event_date", to).order("start_time", {ascending:true}),
+        supabaseClient.from("matches").select("id, opponent, match_date, match_time, venue, match_notes, status, is_published").gte("match_date", from).lte("match_date", to).eq("is_published", true).order("match_date", {ascending:true})
+      ]);
+      if (eventsResult.error) throw eventsResult.error;
+      if (matchesResult.error) throw matchesResult.error;
+      calendarEvents = eventsResult.data || [];
+      calendarMatches = (matchesResult.data || []).map(makeEventFromMatch);
+      renderCalendar();
+    } catch (error) {
+      console.error("캘린더 조회 오류:", error);
+      grid.innerHTML = `<div class="rise-calendar-loading">캘린더를 불러오지 못했습니다. Supabase 캘린더 테이블 설정을 확인해 주세요.</div>`;
+    } finally {
+      loading = false;
+    }
+  }
+
+  function renderCalendar() {
+    const year = shownMonth.getFullYear();
+    const month = shownMonth.getMonth();
+    monthLabel.textContent = `${year}년 ${month+1}월`;
+    const firstDay = new Date(year, month, 1);
+    const offset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    const rows = Math.ceil((offset + daysInMonth) / 7);
+    const count = rows * 7;
+    const byDate = new Map();
+    [...calendarMatches, ...calendarEvents].forEach(item => {
+      const key = String(item.event_date || "").slice(0,10);
+      if (!key) return;
+      if (!byDate.has(key)) byDate.set(key, []);
+      byDate.get(key).push(item);
+    });
+
+    grid.innerHTML = Array.from({length:count}, (_, i) => {
+      const day = i - offset + 1;
+      if (day < 1 || day > daysInMonth) return `<div class="rise-calendar-day is-outside" aria-hidden="true"></div>`;
+      const key = `${year}-${pad(month+1)}-${pad(day)}`;
+      const items = byDate.get(key) || [];
+      const isToday = key === dateKey(new Date());
+      const eventMarkup = items.map((item, index) => {
+        const meta = typeMeta[item.event_type] || typeMeta.MATCH;
+        const time = item.start_time ? `<small>${esc(String(item.start_time).slice(0,5))}</small>` : "";
+        return `<button type="button" class="rise-calendar-event ${meta.className}" data-event-index="${index}" data-event-date="${key}" title="${esc(item.title)}">${time}<span>${esc(item.title)}</span></button>`;
+      }).join("");
+      return `<div class="rise-calendar-day${isToday ? " is-today" : ""}" data-date="${key}" tabindex="0" aria-label="${year}년 ${month+1}월 ${day}일">
+        <span class="rise-calendar-day-number">${day}</span>
+        <div class="rise-calendar-day-events">${eventMarkup}</div>
+        ${riseFcIsAdmin ? `<span class="rise-calendar-add-mark" aria-hidden="true">+</span>` : ""}
+      </div>`;
+    }).join("");
+  }
+
+  function shiftMonth(amount) {
+    shownMonth = new Date(shownMonth.getFullYear(), shownMonth.getMonth() + amount, 1);
+    loadCalendarData();
+  }
+
+  $("rise-calendar-prev").addEventListener("click", () => shiftMonth(-1));
+  $("rise-calendar-next").addEventListener("click", () => shiftMonth(1));
+  $("rise-calendar-today").addEventListener("click", () => {
+    shownMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    loadCalendarData();
+  });
+  $("rise-calendar-print").addEventListener("click", () => window.print());
+  modal.querySelectorAll("[data-calendar-close]").forEach(el => el.addEventListener("click", closeModal));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("show")) closeModal(); });
+
+  $("rise-calendar-type").addEventListener("change", () => {
+    const isMatch = $("rise-calendar-type").value === "MATCH";
+    $("rise-calendar-match-note").hidden = !isMatch;
+    if (isMatch) $("rise-calendar-delete").hidden = true;
+  });
+
+  grid.addEventListener("dblclick", e => {
+    if (!riseFcIsAdmin) return;
+    const day = e.target.closest(".rise-calendar-day[data-date]");
+    if (day) openModal(day.dataset.date);
+  });
+  // Mobile devices have no reliable double-click gesture: a single tap on a blank date opens the form.
+  grid.addEventListener("click", e => {
+    const eventButton = e.target.closest(".rise-calendar-event");
+    if (eventButton) {
+      const date = eventButton.dataset.eventDate;
+      const list = [...(calendarMatches.filter(x => x.event_date === date)), ...(calendarEvents.filter(x => x.event_date === date))];
+      const item = list[Number(eventButton.dataset.eventIndex)];
+      if (item && riseFcIsAdmin) openModal(date, item, !!item.isMatch);
+      else if (item) alert(`${item.title}\n${item.start_time ? String(item.start_time).slice(0,5)+"\n" : ""}${item.location || "장소 미정"}`);
+      return;
+    }
+    const day = e.target.closest(".rise-calendar-day[data-date]");
+    if (!day || !riseFcIsAdmin) return;
+    if (window.matchMedia("(pointer: coarse)").matches) openModal(day.dataset.date);
+  });
+  grid.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches(".rise-calendar-day[data-date]") && riseFcIsAdmin) {
+      e.preventDefault(); openModal(e.target.dataset.date);
+    }
+  });
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!riseFcIsAdmin) return alert("관리자만 일정을 등록할 수 있습니다.");
+    const type = $("rise-calendar-type").value;
+    const title = $("rise-calendar-title").value.trim();
+    const eventDate = $("rise-calendar-date").value;
+    const startTime = $("rise-calendar-time").value || null;
+    const endTime = $("rise-calendar-end-time").value || null;
+    const location = $("rise-calendar-location").value.trim();
+    const description = $("rise-calendar-description").value.trim();
+    const eventId = $("rise-calendar-event-id").value;
+    const matchId = $("rise-calendar-match-id").value;
+    const saveButton = $("rise-calendar-save");
+    const message = $("rise-calendar-form-message");
+    if (!title || !eventDate) return;
+    saveButton.disabled = true;
+    message.textContent = "저장 중입니다...";
+    try {
+      if (type === "MATCH") {
+        if (eventId) throw new Error("경기 일정은 기존 경기 관리 시스템에서 수정해 주세요.");
+        const opponent = title.replace(/^검단라이즈FC\s*vs\s*/i, "").trim() || title;
+        const payload = { opponent, match_date:eventDate, match_time:startTime, venue:location, attendance:[], formation:"미정", lineup:[], is_published:true, status:"scheduled", match_notes:description || null, updated_at:new Date().toISOString() };
+        const result = matchId
+          ? await supabaseClient.from("matches").update(payload).eq("id", matchId)
+          : await supabaseClient.from("matches").insert(payload);
+        if (result.error) throw result.error;
+      } else {
+        const payload = { title, event_type:type, event_date:eventDate, start_time:startTime, end_time:endTime, location:location || null, description:description || null, is_published:true };
+        const result = eventId
+          ? await supabaseClient.from("rise_fc_calendar_events").update(payload).eq("id", eventId)
+          : await supabaseClient.from("rise_fc_calendar_events").insert(payload);
+        if (result.error) throw result.error;
+      }
+      closeModal();
+      if (eventDate.slice(0,7) !== monthStart(shownMonth).slice(0,7)) shownMonth = new Date(Number(eventDate.slice(0,4)), Number(eventDate.slice(5,7))-1, 1);
+      await loadCalendarData();
+    } catch (error) {
+      console.error("캘린더 저장 오류:", error);
+      message.textContent = `저장 실패: ${error.message || error}`;
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  $("rise-calendar-delete").addEventListener("click", async () => {
+    if (!riseFcIsAdmin) return alert("관리자만 삭제할 수 있습니다.");
+    const matchId = $("rise-calendar-match-id").value;
+    const eventId = $("rise-calendar-event-id").value;
+    if (!matchId && !eventId) return;
+    const isMatch = !!matchId;
+    if (!confirm(isMatch ? "이 경기 정보를 완전히 삭제하시겠습니까? 경기 관리 목록에서도 삭제됩니다." : "이 일정을 삭제하시겠습니까?")) return;
+    const table = isMatch ? "matches" : "rise_fc_calendar_events";
+    const id = isMatch ? matchId : eventId;
+    const { error } = await supabaseClient.from(table).delete().eq("id", id);
+    if (error) return alert("삭제 실패: " + error.message);
+    closeModal();
+    await loadCalendarData();
+  });
+
+  // Admin state is resolved by the existing rise_fc_admins check.
+  setAdminState();
+  loadCalendarData();
+  supabaseClient.channel("rise-calendar-live-updates")
+    .on("postgres_changes", {event:"*", schema:"public", table:"rise_fc_calendar_events"}, loadCalendarData)
+    .on("postgres_changes", {event:"*", schema:"public", table:"matches"}, loadCalendarData)
+    .subscribe();
+
+})();

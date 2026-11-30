@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>캘린더 | GEOMDAN RISE FC</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site-pages.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><header class="site-header"><a class="site-logo" href="index.html"><img src="images/rise-crest.png" alt="라이즈FC 엠블럼"><span>RISE<strong>FC</strong></span></a><button class="site-menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false"><i></i><i></i><i></i></button><nav class="site-nav"><div class="nav-group"><a class="nav-parent" href="about.html">구단 소개 <span>⌄</span></a><div class="nav-dropdown"><a href="history.html">구단 연혁</a><a href="notices.html">공지사항</a></div></div><a class="nav-single" href="squad.html">선수단</a><div class="nav-group"><a class="nav-parent" href="matches.html">일정 <span>⌄</span></a><div class="nav-dropdown"><a href="matches.html">경기일정</a><a href="calendar.html">캘린더</a></div></div><div class="nav-group"><a class="nav-parent" href="photos.html">사진 <span>⌄</span></a><div class="nav-dropdown"><a href="photos.html">활동 사진</a><a href="photos.html#matches">경기 사진</a><a href="photos.html#events">행사 사진</a></div></div></nav><div class="site-actions"><button class="login-btn" id="login-open">로그인</button><button class="signup-btn" id="signup-open">회원가입</button><a class="site-join" href="index.html#contact">선수 모집 ↗</a></div></header><main class="subpage-main"><div class="subpage-heading"><span>OFFICIAL CLUB SCHEDULE</span><h1>RISE FC CALENDAR</h1><p>경기 · 훈련 · 대회 · 행사 일정을 한눈에 확인하세요.</p></div><section class="rise-calendar-section" id="calendar">
+<div class="rise-calendar-shell">
+<div class="rise-calendar-brand">
+<img alt="검단라이즈FC 공식 엠블럼" src="images/rise-crest.png"/>
+<div class="rise-calendar-brand-title">
+<span>GEOMDAN</span>
+<strong>RISE FC</strong>
+<small>TEAM SCHEDULE</small>
+</div>
+<div class="rise-calendar-brand-tag">OFFICIAL CLUB CALENDAR</div>
+</div>
+<div class="rise-calendar-heading">
+<p>GEOMDAN RISE FC · MONTHLY SCHEDULE</p>
+<div class="rise-calendar-month-nav">
+<button aria-label="이전 달" id="rise-calendar-prev" type="button">←</button>
+<h2 id="rise-calendar-month">2026년 12월</h2>
+<button aria-label="다음 달" id="rise-calendar-next" type="button">→</button>
+</div>
+<button class="rise-calendar-today" id="rise-calendar-today" type="button">오늘</button>
+</div>
+<div aria-label="일정 종류" class="rise-calendar-legend">
+<span><i class="match"></i>경기</span>
+<span><i class="training"></i>훈련</span>
+<span><i class="competition"></i>대회</span>
+<span><i class="event"></i>행사</span>
+</div>
+<div class="rise-calendar-admin-hint" hidden="" id="rise-calendar-admin-hint">관리자 모드 · 날짜 더블클릭(모바일은 한 번 터치)으로 일정을 등록할 수 있습니다.</div>
+<div class="rise-calendar-grid-wrap">
+<div class="rise-calendar-weekdays">
+<span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span>
+</div>
+<div aria-live="polite" class="rise-calendar-grid" id="rise-calendar-grid">
+<div class="rise-calendar-loading">일정을 불러오는 중입니다.</div>
+</div>
+</div>
+<div class="rise-calendar-footer">
+<div class="rise-calendar-slogan">Together We Rise</div>
+<div class="rise-calendar-footer-right">
+<span>GEOMDAN RISE FC</span>
+<button id="rise-calendar-print" type="button"><span aria-hidden="true">▤</span> 월간 일정 출력 / PDF 저장</button>
+</div>
+</div>
+</div>
+</section><div aria-hidden="true" class="rise-calendar-modal" id="rise-calendar-modal">
+<div class="rise-calendar-modal-backdrop" data-calendar-close=""></div>
+<div aria-labelledby="rise-calendar-modal-title" aria-modal="true" class="rise-calendar-modal-panel" role="dialog">
+<button aria-label="닫기" class="rise-calendar-modal-close" data-calendar-close="" type="button">×</button>
+<p class="rise-calendar-modal-kicker">GEOMDAN RISE FC</p>
+<h3 id="rise-calendar-modal-title">일정 등록</h3>
+<form id="rise-calendar-form">
+<input id="rise-calendar-event-id" type="hidden"/>
+<input id="rise-calendar-match-id" type="hidden"/>
+<label>일정 종류<select id="rise-calendar-type" required=""><option value="MATCH">경기</option><option value="TRAINING">훈련</option><option value="COMPETITION">대회</option><option value="EVENT">행사</option></select></label>
+<label>일정 제목<input id="rise-calendar-title" maxlength="120" placeholder="예: 검단라이즈FC vs 상대팀" required="" type="text"/></label>
+<label>날짜<input id="rise-calendar-date" required="" type="date"/></label>
+<div class="rise-calendar-form-row">
+<label>시작 시간<input id="rise-calendar-time" type="time"/></label>
+<label>종료 시간<input id="rise-calendar-end-time" type="time"/></label>
+</div>
+<label>장소<input id="rise-calendar-location" maxlength="160" placeholder="경기장 또는 장소" type="text"/></label>
+<label>상세 내용<textarea id="rise-calendar-description" maxlength="1000" placeholder="추가 안내사항" rows="3"></textarea></label>
+<p class="rise-calendar-match-note" hidden="" id="rise-calendar-match-note">경기 일정은 기존 경기 관리 데이터와 연결됩니다. 상대팀은 제목에 입력하고 장소·시간을 지정해 주세요.</p>
+<div class="rise-calendar-form-actions">
+<button class="primary" id="rise-calendar-save" type="submit">일정 저장</button>
+<button class="danger" hidden="" id="rise-calendar-delete" type="button">삭제</button>
+<button class="secondary" data-calendar-close="" type="button">취소</button>
+</div>
+<p class="rise-calendar-form-message" id="rise-calendar-form-message" role="status"></p>
+</form>
+</div>
+</div></main><div class="auth-modal" id="auth-modal"><div class="auth-box"><button class="auth-close" id="auth-close">×</button><h2 id="auth-title">RISE FC LOGIN</h2><div class="auth-tabs"><button class="active" id="login-tab">로그인</button><button id="signup-tab">회원가입</button></div><form id="auth-form"><input type="text" id="auth-name" placeholder="이름" class="hidden"><input type="email" id="auth-email" placeholder="이메일" required><input type="password" id="auth-password" placeholder="비밀번호" required><button type="submit" id="auth-submit">로그인</button></form><p id="auth-message"></p></div></div><footer class="site-footer"><strong>GEOMDAN RISE FC</strong><span>WE RISE TOGETHER · © 2026 RISE FC</span></footer><script src="script.js"></script><script>(()=>{const t=document.querySelector('.site-menu-toggle'),h=document.querySelector('.site-header');if(!t||!h)return;t.addEventListener('click',()=>{const o=h.classList.toggle('menu-open');t.setAttribute('aria-expanded',String(o))});document.querySelectorAll('.nav-parent').forEach(a=>a.addEventListener('click',e=>{if(matchMedia('(max-width:900px)').matches){const g=a.closest('.nav-group');if(!g.classList.contains('expanded')){e.preventDefault();g.classList.add('expanded')}}}));})();</script></body></html>
